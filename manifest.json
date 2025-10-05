@@ -1,7 +1,7 @@
 {
   "name": "Avily Bible",
   "short_name": "Avily Bible",
-  "start_url": "/index.html",
+  "start_url": "index.html",
   "display": "standalone",
   "background_color": "#0f1113",
   "theme_color": "#0f1113",
