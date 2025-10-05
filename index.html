@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="manifest" href="manifest.json">
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Avily Catholic Bible ToGo</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,700&display=swap" rel="stylesheet">
+
+<style>
+    :root{
+        --bg: #0f1113;
+        --card: #0f1416;
+        --muted: #9aa3a8;
+        --accent: #c7a36b;
+        --accent-2: #8b6b3a;
+        --text: #e6eef4;
+        --subtle: rgba(255,255,255,0.03);
+        --verse-number: rgba(199,163,107,0.95);
+        --glass: rgba(255,255,255,0.02);
+        --max-width: 720px;
+        --toolbar-height: 64px;
+        --safe-bottom: env(safe-area-inset-bottom);
+    }
+
+    :root[data-theme="light"]{
+        --bg: #f4f6f8;
+        --card: #ffffff;
+        --muted: #5b6b75;
+        --accent: #6b3f1c;
+        --accent-2: #8b4513;
+        --text: #0b1114;
+        --subtle: rgba(0,0,0,0.04);
+        --verse-number: #8b4513;
+        --glass: rgba(0,0,0,0.02);
+    }
+
+    /* Mobile-first basic layout */
+    html,body{
+        height:100%;
+        margin:0;
+        background: radial-gradient(900px 400px at 8% 10%, rgba(199,163,107,0.03), transparent 8%),
+                    linear-gradient(180deg, var(--bg), #070808 100%);
+        color: var(--text);
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        -webkit-font-smoothing:antialiased;
+        -moz-osx-font-smoothing:grayscale;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+    }
+
+    .wrap {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + var(--safe-bottom));
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    /* Header (collapsible) */
+    .topbar {
+        display:flex;
+        align-items:center;
+        gap:8px;
+        justify-content:space-between;
+    }
+
+    .brand {
+        display:flex;
+        gap:10px;
+        align-items:center;
+    }
+
+    .logo {
+        width:44px;
+        height:44px;
+        border-radius:10px;
+        background: linear-gradient(135deg, rgba(199,163,107,0.14), rgba(139,107,58,0.07));
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-weight:700;
+        color:var(--accent);
+        font-family: Merriweather, Georgia, serif;
+        font-size:18px;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.45);
+    }
+
+    .title {
+        line-height:1;
+    }
+
+    .title h1 { margin:0; font-size:14px; font-weight:700; font-family: Merriweather, serif; }
+    .title small { display:block; color:var(--muted); font-size:12px; margin-top:2px; }
+
+    /* Collapsible controls panel */
+    .controlsCard {
+        background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+        border-radius: 12px;
+        padding: 12px;
+        border: 1px solid var(--subtle);
+        box-shadow: 0 6px 18px rgba(2,6,8,0.45);
+        display:flex;
+        flex-direction:column;
+        gap:10px;
+    }
+
+    .controlsRow {
+        display:flex;
+        gap:8px;
+        align-items:center;
+    }
+
+    .searchWrap {
+        flex:1;
+        position:relative;
+    }
+
+    input[type="search"], select {
+        width:100%;
+        font-family:inherit;
+        font-size:15px;
+        padding:12px 14px;
+        border-radius:10px;
+        border:1px solid rgba(255,255,255,0.04);
+        background: linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+        color:var(--text);
+        outline:none;
+        appearance:none;
+    }
+
+    .selectCompact {
+        min-width:110px;
+    }
+
+    .btn {
+        font-family: inherit;
+        font-size:15px;
+        padding:10px 12px;
+        border-radius:10px;
+        border:none;
+        background: linear-gradient(180deg, var(--accent-2), var(--accent));
+        color:#0f1113;
+        font-weight:700;
+        display:inline-flex;
+        gap:8px;
+        align-items:center;
+        justify-content:center;
+    }
+
+    .btn.ghost {
+        background: transparent;
+        color:var(--text);
+        border:1px solid var(--subtle);
+    }
+
+    .muted { color:var(--muted); font-size:13px; }
+
+    /* Reader card */
+    .reader {
+        background: linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+        border-radius: 12px;
+        padding: 18px;
+        min-height: calc(60vh);
+        max-height: 66vh;
+        overflow:auto;
+        border:1px solid var(--subtle);
+        box-shadow: 0 6px 20px rgba(2,6,8,0.45);
+        -webkit-overflow-scrolling: touch;
+        transition: transform 220ms ease;
+    }
+
+    .chapterHeader {
+        display:flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    .chapterHeader h2{
+        margin:0;
+        font-family: Merriweather, serif;
+        font-weight:700;
+        font-size:18px;
+        color:var(--text);
+    }
+
+    .meta {
+        font-size:13px;
+        color:var(--muted);
+    }
+
+    #bibleContent {
+        font-family: Merriweather, serif;
+        font-size:18px;
+        line-height:1.8;
+        color:var(--text);
+    }
+
+    .verse {
+        margin: 10px 0;
+        padding-left: 46px;
+        position: relative;
+    }
+
+    .verse-number {
+        position: absolute;
+        left: 8px;
+        top: 0;
+        width:36px;
+        font-weight:700;
+        color:var(--verse-number);
+        font-family: Inter, sans-serif;
+        font-size:13px;
+        text-align:right;
+        line-height:1.5;
+        opacity:0.98;
+    }
+
+    .verse .actions {
+        position:absolute;
+        right:8px;
+        top:0;
+        display:flex;
+        gap:6px;
+        align-items:center;
+    }
+
+    .verse .actions button {
+        background: transparent;
+        border: none;
+        padding:6px;
+        border-radius:8px;
+        font-size:14px;
+        color:var(--muted);
+        cursor:pointer;
+    }
+
+    .verse .actions button.active { color: var(--accent); }
+
+    /* Focus mode */
+    .focus-mode .top-ui, .focus-mode .bottom-toolbar, .focus-mode .controlsCard, .focus-mode footer { display:none; }
+    .focus-mode .reader { max-height: calc(100vh - 12px); min-height: calc(100vh - 12px); border-radius:0; padding:22px; }
+
+    /* Bottom toolbar */
+    .bottom-toolbar {
+        height: var(--toolbar-height);
+        display:flex;
+        gap:12px;
+        align-items:center;
+        justify-content:space-between;
+        position:fixed;
+        left:0;
+        right:0;
+        bottom:0;
+        padding:8px 12px;
+        background: linear-gradient(180deg, rgba(0,0,0,0.28), rgba(0,0,0,0.22));
+        backdrop-filter: blur(8px);
+        border-top:1px solid rgba(255,255,255,0.03);
+        box-shadow: 0 -10px 30px rgba(0,0,0,0.45);
+        z-index:50;
+    }
+
+    .toolbar-inner {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        width:100%;
+        display:flex;
+        gap:8px;
+        align-items:center;
+        justify-content:space-between;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .tool {
+        flex:1;
+        display:flex;
+        gap:8px;
+        align-items:center;
+        justify-content:center;
+    }
+
+    .iconBtn {
+        width:46px;
+        height:46px;
+        border-radius:12px;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+        border:1px solid var(--subtle);
+        color:var(--text);
+        font-size:18px;
+    }
+
+    .progressBarWrap {
+        height:8px;
+        background: rgba(255,255,255,0.03);
+        border-radius:999px;
+        overflow:hidden;
+        width:100%;
+    }
+
+    .progressBar {
+        height:100%;
+        width:0%;
+        background: linear-gradient(90deg, var(--accent-2), var(--accent));
+        border-radius:999px;
+        transition: width 300ms ease;
+    }
+
+    /* Modals (bookmarks & search results) */
+    .modal {
+        position:fixed;
+        left:12px;
+        right:12px;
+        top:12vh;
+        bottom:calc(12vh);
+        background:var(--card);
+        border-radius:12px;
+        border:1px solid var(--subtle);
+        box-shadow:0 20px 40px rgba(0,0,0,0.6);
+        z-index:80;
+        overflow:auto;
+        padding:12px;
+        display:none;
+        flex-direction:column;
+    }
+
+    .modal.open { display:flex; }
+    .modal h3 { margin:6px 0 8px 0; font-size:16px; }
+    .listItem { padding:8px; border-radius:10px; margin-bottom:8px; background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent); border:1px solid rgba(255,255,255,0.02); }
+    .listItem small { color:var(--muted); display:block; margin-top:6px; font-size:12px; }
+
+    /* Toast */
+    .toast {
+        position:fixed;
+        left:50%;
+        transform:translateX(-50%);
+        bottom: calc(var(--toolbar-height) + 14px);
+        padding:10px 14px;
+        background:rgba(0,0,0,0.7);
+        color:white;
+        border-radius:10px;
+        z-index:120;
+        display:none;
+        font-size:13px;
+        box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+    }
+
+    /* Footer small */
+    footer { color:var(--muted); font-size:12px; text-align:center; padding:8px 12px; }
+
+    /* Responsive tiny adjustments */
+    @media (min-width:720px){
+        .wrap { padding-left:20px; padding-right:20px; }
+    }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+    <div class="top-ui">
+        <div class="topbar">
+            <div class="brand" aria-hidden="false">
+                <div class="logo">✝</div>
+                <div class="title">
+                    <h1>Avily Catholic Bible</h1>
+                    <small>Revised Edition (NABRE)</small>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button id="focusToggle" class="btn ghost" aria-label="Toggle focus mode">Focus</button>
+                <button id="openBookmarks" class="btn ghost" aria-label="Open bookmarks">Bookmarks</button>
+            </div>
+        </div>
+
+        <div class="controlsCard" id="controlsCard">
+            <div class="controlsRow">
+                <div class="searchWrap">
+                    <input id="searchInput" placeholder="Search books or type 'Matthew 5'..." type="search" aria-label="Search books and chapters">
+                </div>
+                <button id="searchGo" class="btn" aria-label="Go">Go</button>
+            </div>
+
+            <div class="controlsRow">
+                <select id="bookSelect" class="selectCompact" aria-label="Select book"></select>
+                <select id="chapterSelect" aria-label="Select chapter"></select>
+                <button id="loadChapter" class="btn ghost" aria-label="Load chapter">Load</button>
+            </div>
+
+            <div class="controlsRow" style="align-items:center;">
+                <div style="flex:1;">
+                    <div class="muted">Text size</div>
+                    <div style="display:flex; gap:8px; margin-top:6px;">
+                        <button id="fontDown" class="btn ghost" aria-label="Decrease font">A−</button>
+                        <button id="fontUp" class="btn" aria-label="Increase font">A+</button>
+                        <div style="flex:1;"></div>
+                        <div class="muted" id="fontSizeLabel">18px</div>
+                    </div>
+                </div>
+
+                <div style="width: 8px;"></div>
+
+                <div style="width:110px;">
+                    <div class="muted">Theme</div>
+                    <button id="themeToggle" class="btn ghost" style="width:100%; margin-top:6px;" aria-label="Toggle theme">Dark</button>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:8px; align-items:center; justify-content:space-between; margin-top:4px;">
+                <div class="muted">Quick jump:</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn ghost quick" data-book="0" data-chapter="1">Gen 1</button>
+                    <button class="btn ghost quick" data-book="58" data-chapter="1">Matt 1</button>
+                    <button class="btn ghost quick" data-book="22" data-chapter="23">Ps 23</button>
+                    <button class="btn ghost quick" data-book="72" data-chapter="1">Rev 1</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <main class="reader card" id="reader" role="main" aria-live="polite">
+        <div class="chapterHeader">
+            <div>
+                <h2 id="chapterTitle">Genesis 1</h2>
+                <div class="meta" id="chapterMeta">Loading…</div>
+            </div>
+            <div style="width:140px;">
+                <div class="muted" style="font-size:12px;">Progress</div>
+                <div class="progressBarWrap" aria-hidden="true" style="margin-top:6px;">
+                    <div id="bookProgress" class="progressBar" style="width:0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <article id="bibleContent" ></article>
+    </main>
+
+    <footer id="footerNote">API usage: NABRE (de4e12af7f28f599-01) • For non-commercial use</footer>
+</div>
+
+<!-- Bottom toolbar -->
+<div class="bottom-toolbar" role="toolbar" aria-label="Reader toolbar">
+    <div class="toolbar-inner">
+        <div class="tool" style="justify-content:flex-start;">
+            <button id="prevChapter" class="iconBtn" aria-label="Previous chapter">◀</button>
+            <button id="nextChapter" class="iconBtn" aria-label="Next chapter">▶</button>
+        </div>
+
+        <div class="tool" style="flex:2; gap:8px;">
+            <button id="bookmarkCurrent" class="iconBtn" aria-label="Bookmark chapter">★</button>
+            <button id="openSearchModal" class="iconBtn" aria-label="Open search">🔎</button>
+            <button id="toggleFocusToolbar" class="iconBtn" aria-label="Toggle focus from toolbar">🕯️</button>
+        </div>
+
+        <div class="tool" style="justify-content:flex-end;">
+            <div style="width:120px;">
+                <div class="muted" style="font-size:11px; text-align:right;">Last status</div>
+                <div id="status" class="muted" style="font-size:13px; text-align:right;">Ready</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bookmarks modal -->
+<div id="bookmarksModal" class="modal" aria-hidden="true">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Bookmarks</h3>
+        <div style="display:flex; gap:8px; align-items:center;">
+            <button id="exportBookmarks" class="btn ghost" title="Export bookmarks">Export</button>
+            <button id="closeBookmarks" class="btn" title="Close">Close</button>
+        </div>
+    </div>
+    <div id="bookmarksList" style="margin-top:8px; overflow:auto;"></div>
+    <div style="margin-top:8px;" class="muted">Tip: tap a bookmark to jump. Long press to delete.</div>
+</div>
+
+<!-- Search results modal -->
+<div id="searchModal" class="modal" aria-hidden="true">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Search results</h3>
+        <button id="closeSearch" class="btn" title="Close">Close</button>
+    </div>
+    <div id="searchResults" style="margin-top:8px; overflow:auto;"></div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================
+   Configuration & Data
+   ============================ */
+const API_KEY = 'e2c83efcb1ad08a0f225163108bdefd0'; // keep/replace as needed
+const BIBLE_ID = 'de4e12af7f28f599-01'; // NABRE
+
+const catholicBooks = [
+    { id: 'GEN', name: 'Genesis', chapters: 50 },
+    { id: 'EXO', name: 'Exodus', chapters: 40 },
+    { id: 'LEV', name: 'Leviticus', chapters: 27 },
+    { id: 'NUM', name: 'Numbers', chapters: 36 },
+    { id: 'DEU', name: 'Deuteronomy', chapters: 34 },
+    { id: 'JOS', name: 'Joshua', chapters: 24 },
+    { id: 'JDG', name: 'Judges', chapters: 21 },
+    { id: 'RUT', name: 'Ruth', chapters: 4 },
+    { id: '1SA', name: '1 Samuel', chapters: 31 },
+    { id: '2SA', name: '2 Samuel', chapters: 24 },
+    { id: '1KI', name: '1 Kings', chapters: 22 },
+    { id: '2KI', name: '2 Kings', chapters: 25 },
+    { id: '1CH', name: '1 Chronicles', chapters: 29 },
+    { id: '2CH', name: '2 Chronicles', chapters: 36 },
+    { id: 'EZR', name: 'Ezra', chapters: 10 },
+    { id: 'NEH', name: 'Nehemiah', chapters: 13 },
+    { id: 'TOB', name: 'Tobit', chapters: 14 },
+    { id: 'JDT', name: 'Judith', chapters: 16 },
+    { id: 'EST', name: 'Esther', chapters: 10 },
+    { id: '1MA', name: '1 Maccabees', chapters: 16 },
+    { id: '2MA', name: '2 Maccabees', chapters: 15 },
+    { id: 'JOB', name: 'Job', chapters: 42 },
+    { id: 'PSA', name: 'Psalms', chapters: 150 },
+    { id: 'PRO', name: 'Proverbs', chapters: 31 },
+    { id: 'ECC', name: 'Ecclesiastes', chapters: 12 },
+    { id: 'SNG', name: 'Song of Solomon', chapters: 8 },
+    { id: 'WIS', name: 'Wisdom', chapters: 19 },
+    { id: 'SIR', name: 'Sirach', chapters: 51 },
+    { id: 'ISA', name: 'Isaiah', chapters: 66 },
+    { id: 'JER', name: 'Jeremiah', chapters: 52 },
+    { id: 'LAM', name: 'Lamentations', chapters: 5 },
+    { id: 'BAR', name: 'Baruch', chapters: 6 },
+    { id: 'EZE', name: 'Ezekiel', chapters: 48 },
+    { id: 'DAN', name: 'Daniel', chapters: 14 },
+    { id: 'HOS', name: 'Hosea', chapters: 14 },
+    { id: 'JOL', name: 'Joel', chapters: 3 },
+    { id: 'AMO', name: 'Amos', chapters: 9 },
+    { id: 'OBA', name: 'Obadiah', chapters: 1 },
+    { id: 'JON', name: 'Jonah', chapters: 4 },
+    { id: 'MIC', name: 'Micah', chapters: 7 },
+    { id: 'NAH', name: 'Nahum', chapters: 3 },
+    { id: 'HAB', name: 'Habakkuk', chapters: 3 },
+    { id: 'ZEP', name: 'Zephaniah', chapters: 3 },
+    { id: 'HAG', name: 'Haggai', chapters: 2 },
+    { id: 'ZEC', name: 'Zechariah', chapters: 14 },
+    { id: 'MAL', name: 'Malachi', chapters: 3 },
+    { id: 'MAT', name: 'Matthew', chapters: 28 },
+    { id: 'MRK', name: 'Mark', chapters: 16 },
+    { id: 'LUK', name: 'Luke', chapters: 24 },
+    { id: 'JHN', name: 'John', chapters: 21 },
+    { id: 'ACT', name: 'Acts', chapters: 28 },
+    { id: 'ROM', name: 'Romans', chapters: 16 },
+    { id: '1CO', name: '1 Corinthians', chapters: 16 },
+    { id: '2CO', name: '2 Corinthians', chapters: 13 },
+    { id: 'GAL', name: 'Galatians', chapters: 6 },
+    { id: 'EPH', name: 'Ephesians', chapters: 6 },
+    { id: 'PHP', name: 'Philippians', chapters: 4 },
+    { id: 'COL', name: 'Colossians', chapters: 4 },
+    { id: '1TH', name: '1 Thessalonians', chapters: 5 },
+    { id: '2TH', name: '2 Thessalonians', chapters: 3 },
+    { id: '1TI', name: '1 Timothy', chapters: 6 },
+    { id: '2TI', name: '2 Timothy', chapters: 4 },
+    { id: 'TIT', name: 'Titus', chapters: 3 },
+    { id: 'PHM', name: 'Philemon', chapters: 1 },
+    { id: 'HEB', name: 'Hebrews', chapters: 13 },
+    { id: 'JAS', name: 'James', chapters: 5 },
+    { id: '1PE', name: '1 Peter', chapters: 5 },
+    { id: '2PE', name: '2 Peter', chapters: 3 },
+    { id: '1JN', name: '1 John', chapters: 5 },
+    { id: '2JN', name: '2 John', chapters: 1 },
+    { id: '3JN', name: '3 John', chapters: 1 },
+    { id: 'JUD', name: 'Jude', chapters: 1 },
+    { id: 'REV', name: 'Revelation', chapters: 22 }
+];
+
+/* ============================
+   DOM Elements
+   ============================ */
+const bookSelect = document.getElementById('bookSelect');
+const chapterSelect = document.getElementById('chapterSelect');
+const loadButton = document.getElementById('loadChapter');
+const bibleContent = document.getElementById('bibleContent');
+const chapterTitle = document.getElementById('chapterTitle');
+const chapterMeta = document.getElementById('chapterMeta');
+const status = document.getElementById('status');
+const prevBtn = document.getElementById('prevChapter');
+const nextBtn = document.getElementById('nextChapter');
+const fontUp = document.getElementById('fontUp');
+const fontDown = document.getElementById('fontDown');
+const fontSizeLabel = document.getElementById('fontSizeLabel');
+const themeToggle = document.getElementById('themeToggle');
+const searchInput = document.getElementById('searchInput');
+const searchGo = document.getElementById('searchGo');
+const searchModal = document.getElementById('searchModal');
+const searchResults = document.getElementById('searchResults');
+const openSearchModal = document.getElementById('openSearchModal');
+
+const focusToggle = document.getElementById('focusToggle');
+const toggleFocusToolbar = document.getElementById('toggleFocusToolbar');
+
+const bookmarksModal = document.getElementById('bookmarksModal');
+const bookmarksList = document.getElementById('bookmarksList');
+const openBookmarksBtn = document.getElementById('openBookmarks');
+const closeBookmarks = document.getElementById('closeBookmarks');
+const exportBookmarks = document.getElementById('exportBookmarks');
+const bookmarkCurrent = document.getElementById('bookmarkCurrent');
+
+const toastEl = document.getElementById('toast');
+const bookProgressBar = document.getElementById('bookProgress');
+
+const controlsCard = document.getElementById('controlsCard');
+
+/* ============================
+   Local storage keys & helpers
+   ============================ */
+const KEY_BOOK = 'reader_book';
+const KEY_CHAPTER = 'reader_chapter';
+const KEY_FONTSIZE = 'reader_fontsize';
+const KEY_THEME = 'reader_theme';
+const KEY_BOOKMARKS = 'reader_bookmarks'; // array
+const KEY_PROGRESS = 'reader_progress'; // map keyed by book index -> lastChapter
+
+function lsGet(key, fallback=null){
+    try {
+        const v = localStorage.getItem(key);
+        return v ? JSON.parse(v) : fallback;
+    } catch(e){ return fallback; }
+}
+function lsSet(key, value){
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch(e){}
+}
+
+/* ============================
+   Initialization
+   ============================ */
+document.addEventListener('DOMContentLoaded', init);
+
+function init(){
+    populateBooks();
+
+    const savedBook = parseInt(localStorage.getItem(KEY_BOOK) ?? '0', 10);
+    const savedChapter = parseInt(localStorage.getItem(KEY_CHAPTER) ?? '1', 10);
+
+    bookSelect.value = isFinite(savedBook) ? savedBook : 0;
+    populateChapters(bookSelect.value);
+    chapterSelect.value = isFinite(savedChapter) ? savedChapter : 1;
+
+    const savedSize = parseInt(localStorage.getItem(KEY_FONTSIZE) ?? '18', 10);
+    setFontSize(savedSize);
+
+    const savedTheme = localStorage.getItem(KEY_THEME) || 'dark';
+    setTheme(savedTheme);
+
+    // load last location
+    loadChapter(bookSelect.value, chapterSelect.value);
+
+    // wire events
+    addEventListeners();
+
+    // load bookmarks into memory (no UI yet)
+    renderBookmarksList();
+    updateProgressBar();
+}
+
+/* ============================
+   Populate UI helpers
+   ============================ */
+function populateBooks(){
+    bookSelect.innerHTML = '';
+    catholicBooks.forEach((book, index) => {
+        const opt = document.createElement('option');
+        opt.value = index;
+        opt.textContent = book.name;
+        bookSelect.appendChild(opt);
+    });
+}
+
+function populateChapters(selectedBookIndex){
+    chapterSelect.innerHTML = '';
+    const book = catholicBooks[selectedBookIndex];
+    for (let i = 1; i <= book.chapters; i++) {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = `Ch ${i}`;
+        chapterSelect.appendChild(option);
+    }
+}
+
+/* ============================
+   API / Loading chapter
+   ============================ */
+function chapterUrl(book, chapterNum){
+    // keep previous simple pattern (book id lower + dot chapter)
+    // Note: If your API needs a different endpoint change here.
+    return `https://api.scripture.api.bible/v1/bibles/${BIBLE_ID}/chapters/${book.id.toLowerCase()}.${chapterNum}?content-type=text`;
+}
+
+let abortController = null;
+async function loadChapter(bookIndex, chapterNum, opts = {pushProgress:true}){
+    const book = catholicBooks[bookIndex];
+    const url = chapterUrl(book, chapterNum);
+
+    // UI
+    status.textContent = 'Loading…';
+    chapterMeta.textContent = '';
+    bibleContent.innerHTML = '';
+
+    if (abortController) abortController.abort();
+    abortController = new AbortController();
+
+    try {
+        const resp = await fetch(url, {
+            headers: { 'api-key': API_KEY },
+            signal: abortController.signal
+        });
+
+        if (!resp.ok) {
+            throw new Error(`API returned ${resp.status}`);
+        }
+
+        const data = await resp.json();
+        const raw = (data?.data?.content) ? data.data.content : '';
+        // Normalize & split verses - content sometimes includes html tags.
+        // We'll remove tags we don't want and split by newlines expecting "1 In the beginning..."
+        const clean = raw.replace(/\r/g,'').trim();
+        const lines = clean.split('\n').filter(Boolean);
+
+        chapterTitle.textContent = `${book.name} ${chapterNum}`;
+        chapterMeta.textContent = `${book.name} • Chapter ${chapterNum}`;
+
+        bibleContent.innerHTML = lines.map(line => {
+            // attempt to find leading verse number
+            const m = line.match(/^\s*(\d+)\s+(.*)$/s);
+            if (m) {
+                const num = m[1];
+                const text = stripHtml(m[2]);
+                const verseId = `${bookIndex}-${chapterNum}-${num}`;
+                return `<div class="verse" data-verse="${verseId}" data-verse-num="${num}">
+                            <div class="verse-number">${num}</div>
+                            <div class="verse-text">${escapeHtml(text)}</div>
+                            <div class="actions">
+                                <button class="bookmark-verse" title="Bookmark verse" aria-label="Bookmark verse">☆</button>
+                                <button class="share-verse" title="Share verse" aria-label="Share verse">⤴</button>
+                            </div>
+                        </div>`;
+            } else {
+                // non-verse line (headings, etc.)
+                return `<div class="verse"><div class="verse-text">${escapeHtml(stripHtml(line))}</div></div>`;
+            }
+        }).join('\n');
+
+        // Attach small listeners to verse actions (delegation)
+        attachVerseActionListeners();
+
+        // Save last position
+        localStorage.setItem(KEY_BOOK, bookIndex);
+        localStorage.setItem(KEY_CHAPTER, chapterNum);
+
+        if (opts.pushProgress) {
+            saveProgressForBook(bookIndex, chapterNum);
+            updateProgressBar();
+        }
+
+        status.textContent = 'Loaded';
+        showToast(`Loaded ${book.name} ${chapterNum}`);
+    } catch (err) {
+        if (err.name === 'AbortError') {
+            // ignore
+            status.textContent = 'Cancelled';
+            return;
+        }
+        bibleContent.innerHTML = `<div class="muted">Error loading chapter: ${escapeHtml(err.message)}. Check API key & network.</div>`;
+        status.textContent = 'Error';
+        console.error(err);
+    }
+}
+
+function stripHtml(html){
+    // very lightweight sanitizer for script-provided content
+    return html.replace(/<[^>]*>/g, '');
+}
+function escapeHtml(str){
+    return String(str).replace(/[&<>"]/g, function(s){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[s]; });
+}
+
+/* ============================
+   Verse actions: bookmark & share
+   ============================ */
+function attachVerseActionListeners(){
+    bibleContent.querySelectorAll('.bookmark-verse').forEach(btn => {
+        btn.onclick = (e) => {
+            const parent = btn.closest('.verse');
+            if (!parent) return;
+            const vid = parent.dataset.verse;
+            const [bIndex, chapter, verseNum] = vid.split('-').map(s => parseInt(s,10));
+            const book = catholicBooks[bIndex];
+            const text = parent.querySelector('.verse-text')?.textContent || '';
+            // toggle bookmark for this verse
+            toggleVerseBookmark({bookIndex:bIndex, chapter:chapter, verse:verseNum, text:text, bookName: book.name});
+        };
+        btn.ontouchstart = () => {}; // improve tap area on mobile
+    });
+
+    // share
+    bibleContent.querySelectorAll('.share-verse').forEach(btn => {
+        btn.onclick = async (e) => {
+            const parent = btn.closest('.verse');
+            if (!parent) return;
+            const vid = parent.dataset.verse;
+            const [bIndex, chapter, verseNum] = vid.split('-').map(s => parseInt(s,10));
+            const book = catholicBooks[bIndex];
+            const text = parent.querySelector('.verse-text')?.textContent || '';
+            const payload = `${book.name} ${chapter}:${verseNum} — ${text}`;
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: `${book.name} ${chapter}:${verseNum}`, text: payload });
+                } catch(e){}
+            } else {
+                // fallback: copy to clipboard
+                try {
+                    await navigator.clipboard.writeText(payload);
+                    showToast('Verse copied to clipboard');
+                } catch(e){
+                    showToast('Share not available');
+                }
+            }
+        };
+    });
+
+    // long press delete on bookmark list handled separately
+}
+
+/* ============================
+   Bookmarks (verse-level) management
+   ============================ */
+function getBookmarks(){
+    return lsGet(KEY_BOOKMARKS, []);
+}
+
+function saveBookmarks(list){
+    lsSet(KEY_BOOKMARKS, list);
+    renderBookmarksList();
+}
+
+function toggleVerseBookmark(verseObj){
+    // verseObj: {bookIndex, chapter, verse, text, bookName}
+    const id = `${verseObj.bookIndex}-${verseObj.chapter}-${verseObj.verse}`;
+    let list = getBookmarks();
+    const i = list.findIndex(b => b.id === id);
+    if (i >= 0){
+        // remove
+        list.splice(i,1);
+        saveBookmarks(list);
+        markVerseButtons(id, false);
+        showToast('Bookmark removed');
+    } else {
+        const record = {
+            id,
+            bookIndex: verseObj.bookIndex,
+            chapter: verseObj.chapter,
+            verse: verseObj.verse,
+            text: verseObj.text,
+            bookName: verseObj.bookName,
+            created: Date.now()
+        };
+        list.unshift(record);
+        saveBookmarks(list);
+        markVerseButtons(id, true);
+        showToast('Bookmark saved');
+    }
+}
+
+function markVerseButtons(id, active){
+    // toggle star UI for current loaded verses
+    const btn = bibleContent.querySelector(`.verse[data-verse="${id}"] .bookmark-verse`);
+    if (btn) {
+        if (active) btn.classList.add('active'); else btn.classList.remove('active');
+        btn.textContent = active ? '★' : '☆';
+    }
+}
+
+function renderBookmarksList(){
+    const list = getBookmarks();
+    bookmarksList.innerHTML = '';
+    if (!list.length){
+        bookmarksList.innerHTML = '<div class="muted">No bookmarks yet — tap a verse star to add one.</div>';
+        return;
+    }
+    list.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'listItem';
+        div.dataset.id = item.id;
+        div.innerHTML = `<strong>${item.bookName} ${item.chapter}:${item.verse}</strong>
+                         <div style="margin-top:6px;">${escapeHtml(item.text.slice(0,200))}</div>
+                         <small>${new Date(item.created).toLocaleString()}</small>`;
+        // click to jump
+        div.onclick = () => {
+            bookmarksModal.classList.remove('open');
+            const bi = item.bookIndex;
+            const ch = item.chapter;
+            bookSelect.value = bi;
+            populateChapters(bi);
+            chapterSelect.value = ch;
+            loadChapter(bi, ch).then(()=> {
+                // scroll to verse after small delay
+                setTimeout(()=> {
+                    const el = document.querySelector(`.verse[data-verse="${item.id}"]`);
+                    if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+                }, 220);
+            });
+        };
+        // long press to delete
+        let pressTimer;
+        div.addEventListener('touchstart', (e) => {
+            pressTimer = setTimeout(()=> {
+                if (confirm('Delete this bookmark?')) {
+                    deleteBookmark(item.id);
+                }
+            }, 700);
+        });
+        div.addEventListener('touchend', () => clearTimeout(pressTimer));
+        div.addEventListener('mousedown', (e) => {
+            if (e.button === 2) {
+                if (confirm('Delete this bookmark?')) deleteBookmark(item.id);
+            }
+        });
+
+        bookmarksList.appendChild(div);
+    });
+}
+
+function deleteBookmark(id){
+    let list = getBookmarks();
+    list = list.filter(b => b.id !== id);
+    saveBookmarks(list);
+    showToast('Bookmark deleted');
+}
+
+/* Export bookmarks */
+exportBookmarks?.addEventListener('click', ()=>{
+    const list = getBookmarks();
+    const dataStr = JSON.stringify(list, null, 2);
+    const filename = `bookmarks-${new Date().toISOString().slice(0,10)}.json`;
+    const blob = new Blob([dataStr], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+});
+
+/* ============================
+   Progress tracking
+   ============================ */
+function saveProgressForBook(bookIndex, chapter){
+    const map = lsGet(KEY_PROGRESS, {});
+    map[bookIndex] = chapter;
+    lsSet(KEY_PROGRESS, map);
+}
+
+function getProgressForBook(bookIndex){
+    const map = lsGet(KEY_PROGRESS, {});
+    return map[bookIndex] || 0;
+}
+
+function updateProgressBar(){
+    const bIndex = parseInt(bookSelect.value, 10);
+    const book = catholicBooks[bIndex];
+    const last = getProgressForBook(bIndex);
+    const percent = Math.round((last / book.chapters) * 100);
+    bookProgressBar.style.width = `${percent}%`;
+}
+
+/* ============================
+   Search
+   ============================ */
+function performSearch(q){
+    const normalized = q.trim().toLowerCase();
+    if (!normalized) {
+        renderSearchResults([]);
+        return;
+    }
+
+    // try patterns like "matthew 5" or "ps 23"
+    const parts = normalized.split(/\s+/);
+    let maybeBook = parts[0];
+    let maybeChapter = parts[1] ? parseInt(parts[1],10) : null;
+
+    // attempt to match by start of book name or abbreviation
+    const matches = catholicBooks.map((b, i) => ({...b, index:i}))
+        .filter(b => b.name.toLowerCase().startsWith(maybeBook) || b.name.toLowerCase().includes(maybeBook) || b.id.toLowerCase() === maybeBook)
+        .slice(0,12);
+
+    // also include close matches by any match in name
+    if (!matches.length) {
+        catholicBooks.forEach((b,i) => {
+            if (b.name.toLowerCase().includes(maybeBook)) matches.push({...b, index:i});
+        });
+    }
+
+    // Prepare results: if chapter specified, jump entries
+    const results = [];
+    if (maybeChapter && !isNaN(maybeChapter)) {
+        matches.forEach(m => {
+            if (maybeChapter >= 1 && maybeChapter <= m.chapters) {
+                results.push({bookIndex: m.index, chapter: maybeChapter, title: `${m.name} ${maybeChapter}`});
+            }
+        });
+    } else {
+        // list top chapters (1 or recent)
+        matches.forEach(m => results.push({bookIndex: m.index, chapter: 1, title: `${m.name} 1`}));
+    }
+
+    // if nothing found by abbreviation, fallback to substring search across all names
+    if (!results.length && !isNaN(parseInt(normalized, 10))) {
+        // user typed a number only -> search for any book with that many chapters? skip.
+    }
+
+    renderSearchResults(results);
+}
+
+function renderSearchResults(results){
+    searchResults.innerHTML = '';
+    if (!results.length) {
+        searchResults.innerHTML = '<div class="muted">No results</div>';
+        return;
+    }
+    results.forEach(r => {
+        const div = document.createElement('div');
+        div.className = 'listItem';
+        div.innerHTML = `<strong>${r.title}</strong><div class="muted" style="margin-top:6px;">Tap to open</div>`;
+        div.onclick = () => {
+            searchModal.classList.remove('open');
+            bookSelect.value = r.bookIndex;
+            populateChapters(r.bookIndex);
+            chapterSelect.value = r.chapter;
+            loadChapter(r.bookIndex, r.chapter);
+        };
+        searchResults.appendChild(div);
+    });
+}
+
+/* ============================
+   UI helpers & events
+   ============================ */
+function addEventListeners(){
+    bookSelect.addEventListener('change', (e) => {
+        populateChapters(e.target.value);
+        chapterSelect.value = 1;
+    });
+
+    chapterSelect.addEventListener('change', (e) => {
+        if (e.target.value) loadChapter(bookSelect.value, e.target.value);
+    });
+
+    loadButton.addEventListener('click', () => {
+        loadChapter(bookSelect.value, chapterSelect.value);
+    });
+
+    prevBtn.addEventListener('click', () => navigateChapter(-1));
+    nextBtn.addEventListener('click', () => navigateChapter(1));
+
+    document.querySelectorAll('.quick').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const b = parseInt(btn.dataset.book, 10);
+            const c = parseInt(btn.dataset.chapter, 10);
+            bookSelect.value = b;
+            populateChapters(b);
+            chapterSelect.value = c;
+            loadChapter(b, c);
+        });
+    });
+
+    fontUp.addEventListener('click', () => {
+        const current = parseInt(getComputedStyle(bibleContent).fontSize, 10);
+        setFontSize(current + 2);
+    });
+
+    fontDown.addEventListener('click', () => {
+        const current = parseInt(getComputedStyle(bibleContent).fontSize, 10);
+        setFontSize(current - 2);
+    });
+
+    themeToggle.addEventListener('click', () => {
+        const cur = localStorage.getItem(KEY_THEME) || 'dark';
+        const next = cur === 'dark' ? 'light' : 'dark';
+        setTheme(next);
+    });
+
+    searchGo.addEventListener('click', () => {
+        const q = searchInput.value || '';
+        performSearch(q);
+        searchModal.classList.add('open');
+    });
+
+    openSearchModal.addEventListener('click', () => {
+        searchModal.classList.add('open');
+    });
+
+    document.getElementById('closeSearch').addEventListener('click', () => searchModal.classList.remove('open'));
+
+    // Bookmarks modal
+    openBookmarksBtn.addEventListener('click', () => {
+        bookmarksModal.classList.add('open');
+    });
+    closeBookmarks.addEventListener('click', () => bookmarksModal.classList.remove('open'));
+
+    // bookmark current chapter (snapshot)
+    bookmarkCurrent.addEventListener('click', () => {
+        const b = parseInt(bookSelect.value,10);
+        const c = parseInt(chapterSelect.value,10);
+        const book = catholicBooks[b];
+        const text = `${book.name} ${c}`;
+        const id = `${b}-${c}-0`; // chapter-level
+        const list = getBookmarks();
+        // create chapter-level entry
+        list.unshift({ id, bookIndex:b, chapter:c, verse:0, text: text, bookName: book.name, created: Date.now() });
+        saveBookmarks(list);
+        showToast('Chapter bookmarked');
+    });
+
+    // export bookmarks wired above
+
+    // focus mode
+    focusToggle.addEventListener('click', toggleFocusMode);
+    toggleFocusToolbar.addEventListener('click', toggleFocusMode);
+
+    // swipe support on reader: left -> next, right -> prev
+    addSwipeListeners(document.getElementById('reader'));
+
+    // keyboard shortcuts (for desktop testing)
+    document.addEventListener('keydown', (e) => {
+        if (e.altKey && e.key === 'ArrowLeft') navigateChapter(-1);
+        if (e.altKey && e.key === 'ArrowRight') navigateChapter(1);
+    });
+
+    // search suggestions while typing (simple)
+    let typingTimer;
+    searchInput.addEventListener('input', () => {
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => {
+            performSearch(searchInput.value || '');
+        }, 300);
+    });
+
+    // small accessibility: focus load button on enter in selects
+    [bookSelect, chapterSelect, searchInput].forEach(el => {
+        el.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter') loadButton.click();
+        });
+    });
+
+    // modal background tap to close (nice on mobile)
+    [bookmarksModal, searchModal].forEach(mod => {
+        mod.addEventListener('click', (e) => {
+            if (e.target === mod) mod.classList.remove('open');
+        });
+    });
+
+    // close modals with escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            bookmarksModal.classList.remove('open');
+            searchModal.classList.remove('open');
+            if (document.body.classList.contains('focus-mode')) toggleFocusMode();
+        }
+    });
+
+    // when a new chapter loads, ensure bookmarks stars reflect current verse bookmarks after a short delay
+    const observer = new MutationObserver(()=> {
+        setTimeout(()=> {
+            const list = getBookmarks();
+            list.forEach(b => {
+                if (b.verse !== 0) { // verse-level
+                    const id = `${b.bookIndex}-${b.chapter}-${b.verse}`;
+                    markVerseButtons(id, true);
+                }
+            });
+        }, 200);
+    });
+    observer.observe(bibleContent, { childList:true, subtree:true });
+}
+
+/* ============================
+   Navigation helpers
+   ============================ */
+function navigateChapter(delta){
+    let b = parseInt(bookSelect.value, 10);
+    let c = parseInt(chapterSelect.value, 10);
+
+    if (delta < 0) {
+        if (c > 1) {
+            c--;
+        } else {
+            if (b > 0) {
+                b--;
+                c = catholicBooks[b].chapters;
+            } else return;
+        }
+    } else {
+        if (c < catholicBooks[b].chapters) {
+            c++;
+        } else {
+            if (b < catholicBooks.length - 1) {
+                b++;
+                c = 1;
+            } else return;
+        }
+    }
+
+    bookSelect.value = b;
+    populateChapters(b);
+    chapterSelect.value = c;
+    loadChapter(b, c);
+}
+
+/* ============================
+   Fonts & theme
+   ============================ */
+function setFontSize(px){
+    px = Math.max(14, Math.min(28, parseInt(px, 10) || 18));
+    bibleContent.style.fontSize = px + 'px';
+    fontSizeLabel.textContent = px + 'px';
+    localStorage.setItem(KEY_FONTSIZE, px);
+}
+
+function setTheme(t){
+    const root = document.documentElement;
+    if (t === 'light') {
+        root.setAttribute('data-theme', 'light');
+        themeToggle.textContent = 'Light';
+    } else {
+        root.removeAttribute('data-theme');
+        themeToggle.textContent = 'Dark';
+    }
+    localStorage.setItem(KEY_THEME, t);
+}
+
+/* ============================
+   Focus Mode
+   ============================ */
+function toggleFocusMode(){
+    document.body.classList.toggle('focus-mode');
+    const active = document.body.classList.contains('focus-mode');
+    if (active) {
+        showToast('Focus mode on — tap again to exit');
+    } else {
+        showToast('Focus mode off');
+    }
+}
+
+/* ============================
+   Toast helper
+   ============================ */
+let toastTimer = null;
+function showToast(msg, ms = 1800){
+    toastEl.textContent = msg;
+    toastEl.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> {
+        toastEl.style.display = 'none';
+    }, ms);
+}
+
+/* ============================
+   Swipe (touch) helper
+   ============================ */
+function addSwipeListeners(el){
+    let startX=0, startY=0, t0=0;
+    el.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        startX = t.clientX; startY = t.clientY; t0 = Date.now();
+    }, {passive:true});
+
+    el.addEventListener('touchend', (e) => {
+        const t = e.changedTouches[0];
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+        const dt = Date.now() - t0;
+        if (Math.abs(dx) > 60 && Math.abs(dy) < 80 && dt < 600) {
+            if (dx < 0) navigateChapter(1); else navigateChapter(-1);
+        }
+    }, {passive:true});
+}
+
+/* ============================
+   Utility: simple "ready" toast on load
+   ============================ */
+function showReady(){
+    showToast('Ready — swipe left/right to navigate', 2000);
+}
+setTimeout(showReady, 800);
+</script>
+</body>
+</html>
